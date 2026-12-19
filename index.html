@@ -46,6 +46,7 @@
         <a href="#squad" data-i18n="nav_squad">Squad</a>
         <a href="#compare" style="display:none" data-i18n="nav_compare">Compare</a>
         <a href="#coaches" data-i18n="nav_coaches">Coaches</a>
+        <a href="#blood" data-i18n="nav_blood">Blood Bank</a>
         <a href="#join" data-i18n="nav_join">Join Us</a>
       </nav>
     </div>
@@ -110,6 +111,20 @@
       <div class="wrap">
         <div class="section-header"><div><span class="kicker" data-i18n="coaches_kicker">Coaching Staff</span><h2 data-c="coaches_heading" data-i18n="coaches_heading">Mentors &amp; Coaches</h2><p class="muted" data-i18n="coaches_sub">Guiding every athlete toward peak performance.</p></div></div>
         <div id="coachesList" class="cards-grid"><p class="muted">Loading coaches…</p></div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll" id="blood">
+      <div class="wrap">
+        <div class="section-header">
+          <div><span class="kicker" data-i18n="blood_kicker">Save a Life</span><h2 data-i18n="blood_heading">Blood Bank</h2><p class="muted" data-i18n="blood_sub">Volunteer blood donors from our academy family. Call a donor directly when you need blood.</p></div>
+          <div class="filter-bar">
+            <select id="bloodFilter" class="filter-input" aria-label="Blood group"><option value="all">All blood groups</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select>
+            <input id="bloodSearch" class="filter-input" type="search" placeholder="Search location or name…" aria-label="Search donors">
+          </div>
+        </div>
+        <div id="donorList" class="cards-grid"><p class="muted">Loading donors…</p></div>
+        <p class="muted" style="font-size:.82rem;margin-top:14px;">Donors are volunteers who chose to share their contact details. Please be respectful, and confirm health eligibility with a doctor or blood centre.</p>
       </div>
     </section>
 
