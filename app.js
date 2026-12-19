@@ -21,7 +21,8 @@ const I18N = {
   en: {
     motto: "Train hard. Play fearless. Win as one.",
     tagline: "Building speed, grit, and champions",
-    nav_arena: "3D Arena", nav_matches: "Matches", nav_squad: "Squad", nav_compare: "Compare", nav_coaches: "Coaches", nav_join: "Join Us", nav_login: "Login",
+    nav_arena: "3D Arena", nav_matches: "Matches", nav_squad: "Squad", nav_compare: "Compare", nav_coaches: "Coaches", nav_blood: "Blood Bank", nav_join: "Join Us", nav_login: "Login",
+    blood_kicker: "Save a Life", blood_heading: "Blood Bank", blood_sub: "Volunteer blood donors from our academy family. Call a donor directly when you need blood.",
     hero_kicker: "Narinda Handball Academy · Dhaka",
     hero_desc: "Every session sharpens your focus, builds unstoppable stamina, and turns individual effort into championship pride. Aim inside the 3D goal and beat the keeper!",
     btn_explore: "View Matches", btn_squad: "Meet the Squad",
@@ -43,7 +44,8 @@ const I18N = {
   bn: {
     motto: "কঠোর অনুশীলন। নির্ভীক খেলা। একসাথে জয়।",
     tagline: "গতি, সাহস ও চ্যাম্পিয়ন তৈরির একাডেমি",
-    nav_arena: "৩ডি অ্যারেনা", nav_matches: "ম্যাচসমূহ", nav_squad: "স্কোয়াড", nav_compare: "তুলনা", nav_coaches: "কোচবৃন্দ", nav_join: "যোগ দিন", nav_login: "লগইন",
+    nav_arena: "৩ডি অ্যারেনা", nav_matches: "ম্যাচসমূহ", nav_squad: "স্কোয়াড", nav_compare: "তুলনা", nav_coaches: "কোচবৃন্দ", nav_blood: "ব্লাড ব্যাংক", nav_join: "যোগ দিন", nav_login: "লগইন",
+    blood_kicker: "জীবন বাঁচান", blood_heading: "ব্লাড ব্যাংক", blood_sub: "আমাদের একাডেমি পরিবারের স্বেচ্ছাসেবী রক্তদাতা। রক্তের প্রয়োজনে সরাসরি ফোন করুন।",
     hero_kicker: "নারিন্দা হ্যান্ডবল একাডেমি · ঢাকা",
     hero_desc: "প্রতিটি সেশন আপনার ফোকাস, স্ট্যামিনা আর টিম স্পিরিট বাড়ায়।",
     btn_explore: "ম্যাচ দেখুন", btn_squad: "স্কোয়াড দেখুন",
@@ -192,6 +194,117 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
 });
 $("playerSearch")?.addEventListener("input", renderPlayersFiltered);
 $("cmpSelectA")?.addEventListener("change", () => { renderComparison(); playSfx("click"); });
+$("cmpSelectB")?.addEventListener("change", () => { renderComparison(); playSfx("click"); });
+
+// ========== 7) SUPABASE DATA LOADING ==========
+function applySocialLinks(c) {
+  if (!c) return;
+  if (c.facebook_url && /^https?:\/\//i.test(c.facebook_url)) {
+    $("fbLink").href = c.facebook_url; $("footerFb").href = c.facebook_url;
+  }
+  if (c.instagram_url && /^https?:\/\//i.test(c.instagram_url)) {
+    $("igLink").href = c.instagram_url; $("footerIg").href = c.instagram_url;
+  }
+}
+
+function applyContent(c) {
+  if (!c) return;
+  applySocialLinks(c);
+  const showCmp = c.show_compare === true;
+  document.querySelectorAll("#compare, a[href='#compare']").forEach(el => { el.style.display = showCmp ? "" : "none"; });
+  document.querySelectorAll("[data-c]").forEach(el => {
+    const v = c[el.dataset.c];
+    if (v) el.textContent = v;
+  });
+  if (c.hero_line1 || c.hero_line2) {
+    $("heroTitle").innerHTML = `${safe(c.hero_line1 || "Push your limits.")}<br><span>${safe(c.hero_line2 || "Own the court.")}</span>`;
+  }
+}
+
+async function load() {
+  populateComparison();
+  renderPlayersFiltered();
+
+  if (!db) return;
+  loadDonors().catch(console.error);
+  const [settings, players, coaches, matches] = await Promise.all([
+    db.from("club_settings").select("*").eq("id", 1).maybeSingle(),
+    db.from("players").select("*").eq("is_active", true).order("jersey_number"),
+    db.from("coaches").select("*").eq("is_approved", true).order("created_at"),
+    db.from("matches").select("*").order("match_date")
+  ]);
+
+  const s = settings.data;
+  if (s) {
+    if (s.club_name) { $("clubName").textContent = s.club_name; $("footerName").textContent = s.club_name; }
+    if (s.tagline) $("clubTagline").textContent = s.tagline;
+    if (s.announcement) $("announcement").textContent = s.announcement;
+    if (s.logo_url) $("clubLogo").src = s.logo_url;
+  }
+  applyContent(s?.content);
+
+  const ms = matches.data || [];
+  $("matchesList").innerHTML = ms.length
+    ? ms.map(m => `
+      <article class="card">
+        <span class="badge">${safe(m.status)}</span>
+        <div class="match-meta">${safe(m.tournament_name)}</div>
+        <div class="match-teams">Our Team vs ${safe(m.opponent)}</div>
+        <div class="match-meta">${safe(dateText(m.match_date))}</div>
+        <div class="match-meta">${safe(m.venue || "Venue TBA")}</div>
+        ${m.status === "Completed" || m.status === "Live" ? `<div class="match-score">${safe(m.score_home ?? 0)} - ${safe(m.score_away ?? 0)}</div>` : ""}
+      </article>
+    `).join("")
+    : '<p class="muted">No matches scheduled yet.</p>';
+
+  if (players.data && players.data.length) {
+    allPlayers = players.data;
+    renderPlayersFiltered();
+    populateComparison();
+  }
+
+  const cs = coaches.data || [];
+  $("coachesList").innerHTML = cs.length
+    ? cs.map(c => `
+      <article class="card person-card">
+        ${c.photo_url ? `<img src="${safe(c.photo_url)}" alt="${safe(c.name)}">` : '<div class="person-avatar">NH</div>'}
+        <div>
+          <h3>${safe(c.name)}</h3>
+          <div class="person-role">${safe(c.role || "Coach")}${c.experience ? ` · ${safe(c.experience)}` : ""}</div>
+          <p class="person-bio">${safe(c.bio || "")}</p>
+        </div>
+      </article>
+    `).join("")
+    : '<p class="muted">Coaching staff profiles coming soon.</p>';
+}
+
+// ========== 8) BLOOD BANK ==========
+let allDonors = [];
+function renderDonors() {
+  const box = $("donorList"); if (!box) return;
+  const g = $("bloodFilter")?.value || "all", q = ($("bloodSearch")?.value || "").trim().toLowerCase();
+  const list = allDonors.filter(d => (g === "all" || d.blood_group === g) && (!q || (d.location || "").toLowerCase().includes(q) || (d.name || "").toLowerCase().includes(q)));
+  box.innerHTML = list.length ? list.map(d => `
+    <article class="card donor-card">
+      <div class="blood-badge">${safe(d.blood_group)}</div>
+      <div>
+        <h3>${safe(d.name)}</h3>
+        <div class="person-role">📍 ${safe(d.location)}</div>
+        <a class="donor-call" href="tel:${safe(String(d.phone).replace(/[^\d+]/g, ""))}">📞 ${safe(d.phone)}</a>
+      </div>
+    </article>`).join("") : '<p class="muted">No donors found yet for this search.</p>';
+}
+async function loadDonors() {
+  const { data, error } = await db.from("public_blood_donors").select("*").order("name");
+  if (error) { $("donorList").innerHTML = '<p class="muted">Blood Bank is being set up. Please check back soon.</p>'; return; }
+  allDonors = data || []; renderDonors();
+}
+$("bloodFilter")?.addEventListener("change", renderDonors);
+$("bloodSearch")?.addEventListener("input", renderDonors);
+
+initMotionUI();
+load().catch(err => console.error(err));
+arison(); playSfx("click"); });
 $("cmpSelectB")?.addEventListener("change", () => { renderComparison(); playSfx("click"); });
 
 // ========== 7) SUPABASE DATA LOADING ==========
