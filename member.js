@@ -6,7 +6,35 @@ const $ = id => document.getElementById(id);
 const msg = (id, t, err = false) => { const el = $(id); if (!el) return; el.textContent = t; el.className = "msg " + (err ? "error" : ""); };
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-let me = null, kind = null, row = null;
+let me = null, kind = null, row = null, donor = null, donorFilled = false;
+const ageOf = d => { if (!d) return null; const b = new Date(d), n = new Date(); let a = n.getFullYear() - b.getFullYear(); const m = n.getMonth() - b.getMonth(); if (m < 0 || (m === 0 && n.getDate() < b.getDate())) a--; return a; };
+function syncDonorUI() {
+  const age = ageOf($("pDob").value), minor = age !== null && age < 18, sel = $("pDonate");
+  if (minor) sel.value = "no";
+  sel.disabled = minor;
+  $("donorHint").textContent = minor ? "Blood donation is open to members aged 18 or older. Your blood group is still saved privately." : "";
+  $("donorExtra").style.display = sel.value === "yes" ? "" : "none";
+}
+function fillDonor() {
+  if (donorFilled || !donor) return; donorFilled = true;
+  $("pDob").value = donor.date_of_birth || ""; $("pBlood").value = donor.blood_group || "";
+  $("pDonate").value = donor.will_donate ? "yes" : "no"; $("pPhone").value = donor.phone || "";
+  $("pLocation").value = donor.location || ""; $("pConsent").checked = !!donor.consent_public;
+}
+function donorBody() {
+  const dob = $("pDob").value, bg = $("pBlood").value, yes = $("pDonate").value === "yes";
+  if (!dob) throw new Error("Please enter your date of birth.");
+  const age = ageOf(dob); if (age < 3 || age > 100) throw new Error("Please enter a valid date of birth.");
+  if (!bg) throw new Error("Please select your blood group (choose \"Don't know\" if unsure).");
+  const phone = $("pPhone").value.replace(/[\s-]/g, ""), loc = $("pLocation").value.trim();
+  if (yes) {
+    if (bg === "Unknown") throw new Error("Please select your actual blood group to be listed as a donor.");
+    if (!/^(\+?88)?01[3-9]\d{8}$/.test(phone)) throw new Error("Enter a valid Bangladeshi mobile number (01XXXXXXXXX).");
+    if (!loc) throw new Error("Please enter your location.");
+    if (!$("pConsent").checked) throw new Error("Please tick the consent box to be listed in the Blood Bank.");
+  }
+  return { user_id: me.id, date_of_birth: dob, blood_group: bg, will_donate: yes, phone: yes ? phone : null, location: yes ? loc : null, consent_public: yes && $("pConsent").checked, updated_at: new Date().toISOString() };
+}
 const table = k => k === "player" ? "players" : "coaches";
 
 function render() {
@@ -14,6 +42,7 @@ function render() {
   const t = kind || $("pType").value; $("pType").value = t; $("pType").disabled = !!row;
   $("expWrap").style.display = t === "coach" ? "" : "none";
   $("teamWrap").style.display = t === "player" ? "" : "none"; $("pTeam").disabled = !!row;
+  $("donorWrap").style.display = t === "player" ? "" : "none"; fillDonor(); syncDonorUI();
   if (!row) { $("status").textContent = "Create your profile. It will appear on the website after admin approval."; return; }
   const live = kind === "player" ? row.is_active : row.is_approved;
   $("status").textContent = live ? "Approved — your profile is live on the website." : "Pending — waiting for admin approval.";
@@ -35,15 +64,19 @@ async function route(user) {
   me = user;
   const a = await db.from("admin_users").select("user_id").maybeSingle();
   if (a.data) { location.href = "admin.html"; return; }
-  const [p, c] = await Promise.all([
+  const [p, c, d] = await Promise.all([
     db.from("players").select("*").eq("user_id", user.id).maybeSingle(),
-    db.from("coaches").select("*").eq("user_id", user.id).maybeSingle()
+    db.from("coaches").select("*").eq("user_id", user.id).maybeSingle(),
+    db.from("donor_profiles").select("*").eq("user_id", user.id).maybeSingle()
   ]);
+  donor = d.data || null;
   if (p.data) { kind = "player"; row = p.data; } else if (c.data) { kind = "coach"; row = c.data; }
   render(); await loadScoreboard();
 }
 
 $("pType").addEventListener("change", render);
+$("pDob").addEventListener("change", syncDonorUI);
+$("pDonate").addEventListener("change", syncDonorUI);
 $("authForm").addEventListener("submit", async e => {
   e.preventDefault(); msg("authMessage", "Logging in…");
   const { data, error } = await db.auth.signInWithPassword({ email: $("email").value, password: $("password").value });
@@ -74,11 +107,17 @@ $("profileForm").addEventListener("submit", async e => {
   try {
     const t = $("pType").value, file = $("pPhoto").files[0];
     if (t === "player" && !row && !$("pTeam").value) throw new Error("Please select your Gender / Team.");
+    const donorData = t === "player" ? donorBody() : null;
     const base = { name: $("pName").value.trim(), bio: $("pBio").value.trim(), photo_url: row?.photo_url || null };
     const body = t === "player" ? { ...base, position: $("pRole").value.trim(), ...(row ? {} : { team: $("pTeam").value }) } : { ...base, role: $("pRole").value.trim(), experience: $("pExp").value.trim() };
     const q = row ? db.from(table(t)).update(body).eq("id", row.id) : db.from(table(t)).insert(body);
     const { data, error } = await q.select().single(); if (error) throw error;
     kind = t; row = data;
+    if (donorData) {
+      const dr = await db.from("donor_profiles").upsert({ ...donorData, full_name: row.name }, { onConflict: "user_id" }).select().single();
+      if (dr.error) throw dr.error;
+      donor = dr.data;
+    }
     if (file) {
       try {
         const url = await upload(file);
