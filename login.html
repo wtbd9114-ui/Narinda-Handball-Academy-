@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Login | Narinda Handball Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/narinda-handball-academy-logo.jpg" alt="Narinda Handball Academy logo">
+        <span><strong>Narinda Handball Academy</strong><small>Member & Coach Portal</small></span>
+      </a>
+      <nav class="nav-links"><a href="index.html">← Back to Website</a></nav>
+    </div>
+  </header>
+
+  <main style="flex:1;">
+    <section id="authPanel" class="auth-card">
+      <span class="kicker">Member Area</span>
+      <h1>Welcome Back</h1>
+      <p class="muted">Admins, players, and coaches can log in here. New members can create an account below.</p>
+      <form id="authForm" class="auth-form">
+        <label>Email Address<input id="email" type="email" required autocomplete="username" placeholder="you@example.com"></label>
+        <label>Password<input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimum 6 characters"></label>
+        <div class="auth-actions">
+          <button class="btn-primary" type="submit">Log In</button>
+          <button id="signupBtn" class="btn-secondary" type="button">Create New Account</button>
+        </div>
+      </form>
+      <p id="authMessage" class="msg" role="status"></p>
+    </section>
+
+    <section id="profilePanel" class="admin-main" hidden>
+      <div class="dashboard-top">
+        <div><span class="kicker">My Portal</span><h1>Player / Coach Profile</h1><p id="status" class="muted"></p></div>
+        <button id="logoutBtn" class="btn-secondary no-print">Logout</button>
+      </div>
+
+      <section class="panel">
+        <h2 style="font-size:1.15rem;margin-bottom:6px;">Profile Details</h2>
+        <form id="profileForm" class="form-grid">
+          <label>Role<select id="pType"><option value="player">Player</option><option value="coach">Coach</option></select></label>
+          <label id="teamWrap">Gender / Team<select id="pTeam"><option value="">— Select —</option><option value="boys">Male → Boys Team</option><option value="girls">Female → Girls Team</option></select></label>
+          <label>Full Name<input id="pName" required></label>
+          <label>Position / Designation<input id="pRole"></label>
+          <label id="expWrap">Experience (Coaches)<input id="pExp"></label>
+          <label>Photo<input id="pPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <label class="wide">Bio<textarea id="pBio" rows="3"></textarea></label>
+          <div><button class="btn-primary" type="submit">Save Profile</button></div>
+        </form>
+        <p id="profileMessage" class="msg"></p>
+      </section>
+
+      <section class="panel">
+        <div class="dashboard-top" style="margin-bottom:10px;">
+          <div><span class="kicker">Squad Activity</span><h2 style="font-size:1.15rem;">Handball Penalty Scoreboard (Printable)</h2></div>
+          <button type="button" class="btn-primary no-print" onclick="window.print()">Print Scoreboard</button>
+        </div>
+        <p class="muted" style="font-size:0.88rem;">Visible to players, coaches, and admins. Play the 3D penalty game on the <a href="index.html#home" style="color:var(--gold);text-decoration:underline;">Home Page</a>.</p>
+        <table class="leaderboard-table">
+          <thead><tr><th>#</th><th>Name</th><th>Role</th><th>Goals</th><th>Shots</th></tr></thead>
+          <tbody id="scoreboardBody"><tr><td colspan="5" class="muted">Loading scores…</td></tr></tbody>
+        </table>
+      </section>
+    </section>
+  </main>
+  <script type="module" src="member.js"></script>
+</body>
+</html>

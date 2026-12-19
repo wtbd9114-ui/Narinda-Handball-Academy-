@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#070b14">
+  <meta name="description" content="Narinda Handball Academy, Dhaka — matches, squad, player comparison and coaches.">
+  <title>Narinda Handball Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body data-theme="night">
+  <div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div>
+
+  <div class="util-bar">
+    <div class="wrap util-inner">
+      <div class="motto"><b>◆</b> <span data-i18n="motto">Train hard. Play fearless. Win as one.</span></div>
+      <div class="util-controls">
+        <button id="langToggle" class="util-btn" type="button" title="Switch language">বাংলা</button>
+        <div class="theme-pills" role="group" aria-label="Theme">
+          <button type="button" class="theme-dot active" data-theme-set="night" title="Night" style="--dot:#e11d48"></button>
+          <button type="button" class="theme-dot" data-theme-set="gold" title="Gold" style="--dot:#fbbf24"></button>
+          <button type="button" class="theme-dot" data-theme-set="electric" title="Electric" style="--dot:#38bdf8"></button>
+        </div>
+        <div class="social-links">
+          <a id="fbLink" href="https://www.facebook.com/share/1A3KHvmnSV/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>
+          <a id="igLink" href="https://www.instagram.com/handballnarinda?bqrl=MWx4Z21mZjA0MW4yYg==" target="_blank" rel="noopener noreferrer" aria-label="Instagram">ig</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="wrap">
+      <div class="header-inner">
+        <a class="brand" href="#top">
+          <img id="clubLogo" src="assets/narinda-handball-academy-logo.jpg" alt="Narinda Handball Academy logo" width="44" height="44">
+          <span class="brand-text"><strong id="clubName">Narinda Handball Academy</strong><small id="clubTagline" data-i18n="tagline">Building speed, grit, and champions</small></span>
+        </a>
+        <a class="login-btn" href="login.html" data-i18n="nav_login">Login</a>
+      </div>
+      <nav class="nav-scroll" aria-label="Main">
+        <a href="#matches" data-i18n="nav_matches">Matches</a>
+        <a href="#squad" data-i18n="nav_squad">Squad</a>
+        <a href="#compare" style="display:none" data-i18n="nav_compare">Compare</a>
+        <a href="#coaches" data-i18n="nav_coaches">Coaches</a>
+        <a href="#join" data-i18n="nav_join">Join Us</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-visual"><div class="ring"><img src="assets/narinda-handball-academy-logo.jpg" alt="Narinda Handball Academy"></div></div>
+        <div>
+          <span class="kicker" data-i18n="hero_kicker">Narinda Handball Academy · Dhaka</span>
+          <div class="school-chip"><img src="assets/narinda-govt-high-school-logo.jpg" alt="" width="26" height="26"><span>Narinda Govt. High School · Dhaka</span></div>
+          <h1 id="heroTitle">Push your limits.<br><span>Own the court.</span></h1>
+          <p class="hero-desc" data-i18n="hero_desc">Every session sharpens your focus, builds unstoppable stamina, and turns individual effort into championship pride.</p>
+          <div class="announce"><div><span class="kicker" style="margin:0">Announcement</span><p id="announcement">Welcome to Narinda Handball Academy.</p></div></div>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#matches" data-i18n="btn_explore">View Matches</a>
+            <a class="btn btn-secondary" href="#squad" data-i18n="btn_squad">Meet the Squad</a>
+          </div>
+          <div class="hero-pillars">
+            <div class="pillar"><strong data-i18n="p1_t">Relentless Hustle</strong><span class="muted" data-i18n="p1_d">Every pass and shot counts</span></div>
+            <div class="pillar"><strong data-i18n="p2_t">True Brotherhood</strong><span class="muted" data-i18n="p2_d">One squad, one standard</span></div>
+            <div class="pillar"><strong data-i18n="p3_t">Winning Mentality</strong><span class="muted" data-i18n="p3_d">Prepared for every whistle</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll" id="matches">
+      <div class="wrap">
+        <div class="section-header"><div><span class="kicker" data-i18n="matches_kicker">Fixtures &amp; Results</span><h2 data-c="matches_heading" data-i18n="matches_heading">Matches &amp; Tournaments</h2><p class="muted" data-i18n="matches_sub">Step onto the court ready to compete.</p></div></div>
+        <div id="matchesList" class="cards-grid"><p class="muted">Loading matches…</p></div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll" id="squad">
+      <div class="wrap">
+        <div class="section-header">
+          <div><span class="kicker" data-i18n="players_kicker">The Squad</span><h2 data-c="players_heading" data-i18n="players_heading">Meet the Players</h2></div>
+          <div class="filter-bar">
+            <button type="button" class="filter-btn active" data-team-filter="all">All</button>
+            <button type="button" class="filter-btn" data-team-filter="boys">Boys</button>
+            <button type="button" class="filter-btn" data-team-filter="girls">Girls</button>
+            <input id="playerSearch" class="filter-input" type="search" placeholder="Search name or position…" aria-label="Search players">
+          </div>
+        </div>
+        <div id="playersList" class="cards-grid"><p class="muted">Loading players…</p></div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll" id="compare" style="display:none">
+      <div class="wrap">
+        <div class="section-header"><div><span class="kicker" data-i18n="compare_kicker">Head-to-Head</span><h2 data-i18n="compare_title">Player Comparison</h2><p class="muted" data-i18n="compare_sub">Compare two academy players side-by-side.</p></div></div>
+        <div class="compare-panel">
+          <div class="compare-selects"><select id="cmpSelectA" aria-label="Player A"></select><span class="vs-badge">VS</span><select id="cmpSelectB" aria-label="Player B"></select></div>
+          <div id="compareResult" class="compare-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll" id="coaches">
+      <div class="wrap">
+        <div class="section-header"><div><span class="kicker" data-i18n="coaches_kicker">Coaching Staff</span><h2 data-c="coaches_heading" data-i18n="coaches_heading">Mentors &amp; Coaches</h2><p class="muted" data-i18n="coaches_sub">Guiding every athlete toward peak performance.</p></div></div>
+        <div id="coachesList" class="cards-grid"><p class="muted">Loading coaches…</p></div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll">
+      <div class="wrap">
+        <div class="info-strip">
+          <div class="logos-pair">
+            <img src="assets/narinda-handball-academy-logo.jpg" alt="" width="54" height="54">
+            <img src="assets/narinda-govt-high-school-logo.jpg" alt="" width="54" height="54">
+          </div>
+          <div><h2 data-c="affiliation_heading">Rooted in tradition, built for tomorrow.</h2><p data-c="affiliation_text" class="muted" style="margin:0">Associated with Narinda Govt. High School, Dhaka.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal-on-scroll" id="join">
+      <div class="wrap">
+        <div class="cta-box">
+          <div><span class="kicker" data-i18n="join_kicker">Step Up</span><h2 style="margin:0"><span data-c="join_line1">Rise to the challenge.</span><br><span data-c="join_line2">Play with heart.</span></h2><p class="muted" data-i18n="join_sub">Bring your dedication to training and earn your spot on the team.</p></div>
+          <a class="btn btn-primary" href="login.html" data-i18n="btn_join">Join or Login</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand"><strong id="footerName">Narinda Handball Academy</strong><span data-c="footer_text">Associated with Narinda Govt. High School, Dhaka</span></div>
+      <div class="footer-right">
+        <a id="footerFb" href="https://www.facebook.com/share/1A3KHvmnSV/" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a id="footerIg" href="https://www.instagram.com/handballnarinda?bqrl=MWx4Z21mZjA0MW4yYg==" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a href="login.html">Member Login</a>
+        <span>© <span id="year"></span></span>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

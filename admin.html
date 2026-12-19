@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin | Narinda Handball Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/narinda-handball-academy-logo.jpg" alt="Narinda Handball Academy logo">
+        <span><strong>Narinda Handball Academy</strong><small>Admin Control Center</small></span>
+      </a>
+      <nav class="nav-links"><a href="index.html">← Public Website</a></nav>
+    </div>
+  </header>
+
+  <main style="flex:1;">
+    <section id="loginPanel" class="auth-card">
+      <span class="kicker">Private Area</span>
+      <h1>Admin Login</h1>
+      <p class="muted">Authorized administrators only.</p>
+      <form id="loginForm" class="auth-form">
+        <label>Email Address<input id="email" type="email" required autocomplete="username" placeholder="admin@example.com"></label>
+        <label>Password<input id="password" type="password" required autocomplete="current-password" placeholder="Enter password"></label>
+        <div class="auth-actions"><button class="btn-primary" type="submit">Log In</button></div>
+      </form>
+      <p id="loginMessage" class="msg" role="status"></p>
+    </section>
+
+    <section id="dashboard" class="admin-main" hidden>
+      <div class="dashboard-top">
+        <div><span class="kicker">Control Center</span><h1>Admin Dashboard</h1><p id="adminEmail" class="muted"></p></div>
+        <button id="logoutBtn" class="btn-secondary no-print">Logout</button>
+      </div>
+      <div class="tabs no-print">
+        <button class="tab-btn active tab" data-tab="settings">Club Settings</button>
+        <button class="tab-btn tab" data-tab="players">Players</button>
+        <button class="tab-btn tab" data-tab="coaches">Coaches</button>
+        <button class="tab-btn tab" data-tab="matches">Matches</button>
+        <button class="tab-btn tab" data-tab="content">Website Content</button>
+      </div>
+
+      <section id="tab-settings" class="panel tab-panel">
+        <h2>Club Information</h2>
+        <form id="settingsForm" class="form-grid">
+          <label>Club Name<input id="settingName" required></label>
+          <label>Tagline<input id="settingTagline"></label>
+          <label class="wide">Announcement<input id="settingAnnouncement"></label>
+          <label>Upload Logo<input id="settingLogo" type="file" accept="image/*"></label>
+          <div><button class="btn-primary" type="submit">Save Settings</button></div>
+        </form>
+        <p id="settingsMessage" class="msg"></p>
+      </section>
+
+      <section id="tab-players" class="panel tab-panel" hidden>
+        <h2>Players Management</h2>
+        <form id="playerForm" class="form-grid">
+          <input type="hidden" id="playerId">
+          <label>Name<input id="playerName" required></label>
+          <label>Jersey Number<input id="playerJersey" type="number" min="0"></label>
+          <label>Position<input id="playerPosition" placeholder="GK, Wing, Pivot…"></label>
+          <label>Team<select id="playerTeam"><option value="">—</option><option value="boys">Male → Boys Team</option><option value="girls">Female → Girls Team</option></select></label>
+          <label>Rating (0–10)<input id="playerRating" type="number" min="0" max="10" step="0.1"></label>
+          <label>Photo<input id="playerPhoto" type="file" accept="image/*"></label>
+          <label class="wide">Bio<textarea id="playerBio"></textarea></label>
+          <label class="check-row"><input id="playerActive" type="checkbox" checked> Active player</label>
+          <div style="display:flex;gap:8px;"><button class="btn-primary" type="submit">Save Player</button><button id="playerCancel" type="button" class="btn-secondary">Reset</button></div>
+        </form>
+        <p id="playersMessage" class="msg"></p>
+        <div id="playersAdminList" class="admin-list"></div>
+      </section>
+
+      <section id="tab-coaches" class="panel tab-panel" hidden>
+        <h2>Coaching Staff Management</h2>
+        <form id="coachForm" class="form-grid">
+          <input type="hidden" id="coachId">
+          <label>Name<input id="coachName" required></label>
+          <label>Role<input id="coachRole" placeholder="Head Coach"></label>
+          <label>Experience<input id="coachExperience"></label>
+          <label>Photo<input id="coachPhoto" type="file" accept="image/*"></label>
+          <label class="wide">Bio<textarea id="coachBio"></textarea></label>
+          <div style="display:flex;gap:8px;"><button class="btn-primary" type="submit">Save Coach</button><button id="coachCancel" type="button" class="btn-secondary">Reset</button></div>
+        </form>
+        <p id="coachesMessage" class="msg"></p>
+        <div id="coachesAdminList" class="admin-list"></div>
+      </section>
+
+      <section id="tab-matches" class="panel tab-panel" hidden>
+        <h2>Matches & Tournaments</h2>
+        <form id="matchForm" class="form-grid">
+          <input type="hidden" id="matchId">
+          <label>Tournament Name<input id="matchTournament" required></label>
+          <label>Opponent<input id="matchOpponent" required></label>
+          <label>Date & Time<input id="matchDate" type="datetime-local" required></label>
+          <label>Venue<input id="matchVenue"></label>
+          <label>Status<select id="matchStatus"><option>Upcoming</option><option>Live</option><option>Completed</option></select></label>
+          <label>Our Score<input id="scoreHome" type="number" min="0"></label>
+          <label>Opponent Score<input id="scoreAway" type="number" min="0"></label>
+          <div style="display:flex;gap:8px;"><button class="btn-primary" type="submit">Save Match</button><button id="matchCancel" type="button" class="btn-secondary">Reset</button></div>
+        </form>
+        <p id="matchesMessage" class="msg"></p>
+        <div id="matchesAdminList" class="admin-list"></div>
+      </section>
+
+      <section id="tab-content" class="panel tab-panel" hidden>
+        <h2>Website Text & Color</h2>
+        <form id="contentForm" class="form-grid">
+          <label>Primary Accent Color<input id="contentColor" type="color" value="#e11d48"></label>
+          <label>Hero Background Image<input id="contentHero" type="file" accept="image/*"></label>
+          <label class="check-row wide"><input id="contentCompare" type="checkbox"> Show "Player Comparison" section on the website</label>
+          <div><button class="btn-primary" type="submit">Save Content</button></div>
+        </form>
+        <p id="contentMessage" class="msg"></p>
+      </section>
+    </section>
+  </main>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
