@@ -36,13 +36,13 @@
     <div class="wrap">
       <div class="header-inner">
         <a class="brand" href="#top">
-          <img id="clubLogo" src="assets/narinda-handball-academy-logo.jpg" alt="Narinda Handball Academy logo" width="44" height="44">
+          <img data-logo="academy" id="clubLogo" src="assets/narinda-handball-academy-logo.jpg" alt="Narinda Handball Academy logo" width="44" height="44">
           <span class="brand-text"><strong id="clubName">Narinda Handball Academy</strong><small id="clubTagline" data-i18n="tagline">Building speed, grit, and champions</small></span>
         </a>
         <a class="login-btn" href="login.html" data-i18n="nav_login">Login</a>
       </div>
       <nav class="nav-scroll" aria-label="Main">
-        <a href="#matches" data-i18n="nav_matches">Matches</a>
+        <a href="#matches" style="display:none" data-i18n="nav_matches">Matches</a>
         <a href="#squad" data-i18n="nav_squad">Squad</a>
         <a href="#compare" style="display:none" data-i18n="nav_compare">Compare</a>
         <a href="#coaches" data-i18n="nav_coaches">Coaches</a>
@@ -55,15 +55,15 @@
   <main id="top">
     <section class="hero">
       <div class="wrap hero-grid">
-        <div class="hero-visual"><div class="ring"><img src="assets/narinda-handball-academy-logo.jpg" alt="Narinda Handball Academy"></div></div>
+        <div class="hero-visual"><div class="ring"><img data-logo="academy" src="assets/narinda-handball-academy-logo.jpg" alt="Narinda Handball Academy"></div></div>
         <div>
           <span class="kicker" data-i18n="hero_kicker">Narinda Handball Academy · Dhaka</span>
-          <div class="school-chip"><img src="assets/narinda-govt-high-school-logo.jpg" alt="" width="26" height="26"><span>Narinda Govt. High School · Dhaka</span></div>
+          <div class="school-chip"><img data-logo="school" src="assets/narinda-govt-high-school-logo.jpg" alt="" width="26" height="26"><span>Narinda Govt. High School · Dhaka</span></div>
           <h1 id="heroTitle">Push your limits.<br><span>Own the court.</span></h1>
           <p class="hero-desc" data-i18n="hero_desc">Every session sharpens your focus, builds unstoppable stamina, and turns individual effort into championship pride.</p>
           <div class="announce"><div><span class="kicker" style="margin:0">Announcement</span><p id="announcement">Welcome to Narinda Handball Academy.</p></div></div>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#matches" data-i18n="btn_explore">View Matches</a>
+            <a class="btn btn-primary" href="#matches" style="display:none" data-i18n="btn_explore">View Matches</a>
             <a class="btn btn-secondary" href="#squad" data-i18n="btn_squad">Meet the Squad</a>
           </div>
           <div class="hero-pillars">
@@ -75,7 +75,7 @@
       </div>
     </section>
 
-    <section class="section reveal-on-scroll" id="matches">
+    <section class="section reveal-on-scroll" id="matches" style="display:none">
       <div class="wrap">
         <div class="section-header"><div><span class="kicker" data-i18n="matches_kicker">Fixtures &amp; Results</span><h2 data-c="matches_heading" data-i18n="matches_heading">Matches &amp; Tournaments</h2><p class="muted" data-i18n="matches_sub">Step onto the court ready to compete.</p></div></div>
         <div id="matchesList" class="cards-grid"><p class="muted">Loading matches…</p></div>
@@ -132,8 +132,8 @@
       <div class="wrap">
         <div class="info-strip">
           <div class="logos-pair">
-            <img src="assets/narinda-handball-academy-logo.jpg" alt="" width="54" height="54">
-            <img src="assets/narinda-govt-high-school-logo.jpg" alt="" width="54" height="54">
+            <img data-logo="academy" src="assets/narinda-handball-academy-logo.jpg" alt="" width="54" height="54">
+            <img data-logo="school" src="assets/narinda-govt-high-school-logo.jpg" alt="" width="54" height="54">
           </div>
           <div><h2 data-c="affiliation_heading">Rooted in tradition, built for tomorrow.</h2><p data-c="affiliation_text" class="muted" style="margin:0">Associated with Narinda Govt. High School, Dhaka.</p></div>
         </div>

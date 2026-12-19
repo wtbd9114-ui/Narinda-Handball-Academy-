@@ -12,7 +12,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="index.html">
-        <img src="assets/narinda-handball-academy-logo.jpg" alt="Narinda Handball Academy logo">
+        <img data-logo="academy" src="assets/narinda-handball-academy-logo.jpg" alt="Narinda Handball Academy logo">
         <span><strong>Narinda Handball Academy</strong><small>Admin Control Center</small></span>
       </a>
       <nav class="nav-links"><a href="index.html">← Public Website</a></nav>
@@ -112,6 +112,7 @@
         <form id="contentForm" class="form-grid">
           <label>Primary Accent Color<input id="contentColor" type="color" value="#e11d48"></label>
           <label>Hero Background Image<input id="contentHero" type="file" accept="image/*"></label>
+          <label class="check-row wide"><input id="contentMatches" type="checkbox"> Show "Matches &amp; Tournaments" section on the website (turn ON when a match is scheduled)</label>
           <label class="check-row wide"><input id="contentCompare" type="checkbox"> Show "Player Comparison" section on the website</label>
           <div><button class="btn-primary" type="submit">Save Content</button></div>
         </form>

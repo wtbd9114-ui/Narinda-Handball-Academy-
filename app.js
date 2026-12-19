@@ -1,3 +1,4 @@
+import "./logos.js";
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 
@@ -211,6 +212,8 @@ function applyContent(c) {
   if (!c) return;
   applySocialLinks(c);
   const showCmp = c.show_compare === true;
+  const showMatches = c.show_matches === true;
+  document.querySelectorAll("#matches, a[href='#matches']").forEach(el => { el.style.display = showMatches ? "" : "none"; });
   document.querySelectorAll("#compare, a[href='#compare']").forEach(el => { el.style.display = showCmp ? "" : "none"; });
   document.querySelectorAll("[data-c]").forEach(el => {
     const v = c[el.dataset.c];
@@ -301,92 +304,6 @@ async function loadDonors() {
 }
 $("bloodFilter")?.addEventListener("change", renderDonors);
 $("bloodSearch")?.addEventListener("input", renderDonors);
-
-initMotionUI();
-load().catch(err => console.error(err));
-arison(); playSfx("click"); });
-$("cmpSelectB")?.addEventListener("change", () => { renderComparison(); playSfx("click"); });
-
-// ========== 7) SUPABASE DATA LOADING ==========
-function applySocialLinks(c) {
-  if (!c) return;
-  if (c.facebook_url && /^https?:\/\//i.test(c.facebook_url)) {
-    $("fbLink").href = c.facebook_url; $("footerFb").href = c.facebook_url;
-  }
-  if (c.instagram_url && /^https?:\/\//i.test(c.instagram_url)) {
-    $("igLink").href = c.instagram_url; $("footerIg").href = c.instagram_url;
-  }
-}
-
-function applyContent(c) {
-  if (!c) return;
-  applySocialLinks(c);
-  const showCmp = c.show_compare === true;
-  document.querySelectorAll("#compare, a[href='#compare']").forEach(el => { el.style.display = showCmp ? "" : "none"; });
-  document.querySelectorAll("[data-c]").forEach(el => {
-    const v = c[el.dataset.c];
-    if (v) el.textContent = v;
-  });
-  if (c.hero_line1 || c.hero_line2) {
-    $("heroTitle").innerHTML = `${safe(c.hero_line1 || "Push your limits.")}<br><span>${safe(c.hero_line2 || "Own the court.")}</span>`;
-  }
-}
-
-async function load() {
-  populateComparison();
-  renderPlayersFiltered();
-
-  if (!db) return;
-  const [settings, players, coaches, matches] = await Promise.all([
-    db.from("club_settings").select("*").eq("id", 1).maybeSingle(),
-    db.from("players").select("*").eq("is_active", true).order("jersey_number"),
-    db.from("coaches").select("*").eq("is_approved", true).order("created_at"),
-    db.from("matches").select("*").order("match_date")
-  ]);
-
-  const s = settings.data;
-  if (s) {
-    if (s.club_name) { $("clubName").textContent = s.club_name; $("footerName").textContent = s.club_name; }
-    if (s.tagline) $("clubTagline").textContent = s.tagline;
-    if (s.announcement) $("announcement").textContent = s.announcement;
-    if (s.logo_url) $("clubLogo").src = s.logo_url;
-  }
-  applyContent(s?.content);
-
-  const ms = matches.data || [];
-  $("matchesList").innerHTML = ms.length
-    ? ms.map(m => `
-      <article class="card">
-        <span class="badge">${safe(m.status)}</span>
-        <div class="match-meta">${safe(m.tournament_name)}</div>
-        <div class="match-teams">Our Team vs ${safe(m.opponent)}</div>
-        <div class="match-meta">${safe(dateText(m.match_date))}</div>
-        <div class="match-meta">${safe(m.venue || "Venue TBA")}</div>
-        ${m.status === "Completed" || m.status === "Live" ? `<div class="match-score">${safe(m.score_home ?? 0)} - ${safe(m.score_away ?? 0)}</div>` : ""}
-      </article>
-    `).join("")
-    : '<p class="muted">No matches scheduled yet.</p>';
-
-  if (players.data && players.data.length) {
-    allPlayers = players.data;
-    renderPlayersFiltered();
-    populateComparison();
-  }
-
-  const cs = coaches.data || [];
-  $("coachesList").innerHTML = cs.length
-    ? cs.map(c => `
-      <article class="card person-card">
-        ${c.photo_url ? `<img src="${safe(c.photo_url)}" alt="${safe(c.name)}">` : '<div class="person-avatar">NH</div>'}
-        <div>
-          <h3>${safe(c.name)}</h3>
-          <div class="person-role">${safe(c.role || "Coach")}${c.experience ? ` · ${safe(c.experience)}` : ""}</div>
-          <p class="person-bio">${safe(c.bio || "")}</p>
-        </div>
-      </article>
-    `).join("")
-    : '<p class="muted">Coaching staff profiles coming soon.</p>';
-}
 
 initMotionUI();
 load().catch(err => console.error(err));

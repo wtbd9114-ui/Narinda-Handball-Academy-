@@ -1,3 +1,4 @@
+import "./logos.js";
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, STORAGE_BUCKET } from "./config.js";
 const configured = !SUPABASE_URL.includes("YOUR_PROJECT") && !SUPABASE_ANON_KEY.includes("YOUR_");
@@ -144,6 +145,7 @@ async function loadContent() {
   CF.forEach(([k, , def]) => { cField(k).value = c[k] ?? def; });
   $("contentColor").value = c.color_red || "#e11d48";
   $("contentCompare").checked = c.show_compare === true;
+  $("contentMatches").checked = c.show_matches === true;
 }
 $("contentForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -153,6 +155,7 @@ $("contentForm").addEventListener("submit", async e => {
     CF.forEach(([k]) => { c[k] = cField(k).value.trim(); });
     c.color_red = $("contentColor").value;
     c.show_compare = $("contentCompare").checked;
+    c.show_matches = $("contentMatches").checked;
     const img = await upload($("contentHero").files[0], "site"); if (img) c.hero_image_url = img;
     const { error } = await db.from("club_settings").update({ content: c }).eq("id", 1); if (error) throw error;
     $("contentHero").value = ""; msg("contentMessage", "Saved.");
