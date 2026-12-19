@@ -51,7 +51,24 @@
           <label id="expWrap">Experience (Coaches)<input id="pExp"></label>
           <label>Photo<input id="pPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>
           <label class="wide">Bio<textarea id="pBio" rows="3"></textarea></label>
-          <div><button class="btn-primary" type="submit">Save Profile</button></div>
+          <div id="donorWrap" class="donor-box">
+          <strong>Health &amp; Blood Donation (Players)</strong>
+          <p class="muted" style="margin:0;font-size:.85rem;">Your date of birth is private and never shown on the website.</p>
+          <div class="form-grid">
+            <label>Date of Birth<input id="pDob" type="date"></label>
+            <label>Blood Group<select id="pBlood"><option value="">— Select —</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option><option value="Unknown">Don't know</option></select></label>
+            <label>Willing to donate blood?<select id="pDonate"><option value="no">No</option><option value="yes">Yes</option></select></label>
+          </div>
+          <p id="donorHint" class="muted" style="margin:0;font-size:.85rem;"></p>
+          <div id="donorExtra" style="display:none;">
+            <div class="form-grid">
+              <label>Phone Number<input id="pPhone" type="tel" placeholder="01XXXXXXXXX"></label>
+              <label>Location (Area, City)<input id="pLocation" placeholder="e.g. Narinda, Dhaka"></label>
+            </div>
+            <label class="check-row" style="margin-top:10px;"><input id="pConsent" type="checkbox"><span>I agree to show my name, blood group, phone number and location publicly on the Blood Bank page so people in need can contact me. I can turn this off anytime.</span></label>
+          </div>
+        </div>
+        <div><button class="btn-primary" type="submit">Save Profile</button></div>
         </form>
         <p id="profileMessage" class="msg"></p>
       </section>
