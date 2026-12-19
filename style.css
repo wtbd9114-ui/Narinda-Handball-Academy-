@@ -497,3 +497,8 @@ input, select, textarea { font-family: inherit; font-size: 0.9rem; padding: 10px
 .donor-box{grid-column:1/-1;border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px}
 .check-row{flex-direction:row !important;align-items:flex-start;gap:10px !important;font-weight:500 !important}
 .check-row input{width:auto;margin-top:3px}
+
+.chat-log{height:320px;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;background:rgba(0,0,0,.2)}
+.chat-msg{max-width:80%;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);font-size:.92rem;word-break:break-word}
+.chat-msg.mine{align-self:flex-end;background:rgba(225,29,72,.25)}.chat-msg small{display:block;opacity:.65;font-size:.72rem;margin-bottom:2px}
+.chat-form{display:flex;gap:8px;margin-top:10px}.chat-input{flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font:inherit}

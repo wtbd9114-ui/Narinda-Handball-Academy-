@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#070b14">
+  <meta name="theme-color" content="#0a0c13">
+  <link rel="manifest" href="manifest.webmanifest">
   <meta name="description" content="Narinda Handball Academy, Dhaka — matches, squad, player comparison and coaches.">
   <title>Narinda Handball Academy</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,6 +47,8 @@
         <a href="#squad" data-i18n="nav_squad">Squad</a>
         <a href="#compare" style="display:none" data-i18n="nav_compare">Compare</a>
         <a href="#coaches" data-i18n="nav_coaches">Coaches</a>
+        <a href="#training" style="display:none">Training</a>
+        <a href="#gallery" style="display:none">Gallery</a>
         <a href="#blood" data-i18n="nav_blood">Blood Bank</a>
         <a href="#join" data-i18n="nav_join">Join Us</a>
       </nav>
@@ -114,6 +117,14 @@
       </div>
     </section>
 
+    <section class="section reveal-on-scroll" id="training" style="display:none">
+      <div class="wrap"><div class="section-header"><div><span class="kicker">Practice</span><h2>Training Schedule</h2></div></div><div id="trainingList" class="cards-grid"><p class="muted">Loading…</p></div></div>
+    </section>
+
+    <section class="section reveal-on-scroll" id="gallery" style="display:none">
+      <div class="wrap"><div class="section-header"><div><span class="kicker">Moments</span><h2>Gallery</h2></div></div><div id="galleryList" class="cards-grid"><p class="muted">Loading…</p></div></div>
+    </section>
+
     <section class="section reveal-on-scroll" id="blood">
       <div class="wrap">
         <div class="section-header">
@@ -149,6 +160,17 @@
       </div>
     </section>
   </main>
+
+  <section class="section" id="joinform" style="display:none"><div class="wrap">
+    <span class="kicker">Join Request</span><h2>Want to join the academy?</h2><p class="muted">Fill in the form. Students under 18 should ask a parent or guardian first.</p>
+    <form id="joinForm" class="join-form">
+      <input id="jName" class="filter-input" placeholder="Full name" required maxlength="80">
+      <input id="jAge" class="filter-input" type="number" min="5" max="60" placeholder="Age" required>
+      <select id="jGender" class="filter-input" required><option value="">Gender</option><option value="boy">Boy</option><option value="girl">Girl</option></select>
+      <input id="jPhone" class="filter-input" type="tel" placeholder="Phone (you or guardian)" required maxlength="20">
+      <textarea id="jText" class="filter-input" rows="3" placeholder="Anything you'd like to tell us" maxlength="500"></textarea>
+      <button class="btn btn-primary" type="submit">Send Request</button><p id="joinMsg" class="muted"></p>
+    </form></div></section>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">

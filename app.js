@@ -1,4 +1,6 @@
 import "./logos.js";
+import { initExtras } from "./extras.js";
+import { SECTIONS, isOn } from "./sections.js";
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 
@@ -212,8 +214,7 @@ function applyContent(c) {
   if (!c) return;
   applySocialLinks(c);
   const showCmp = c.show_compare === true;
-  const showMatches = c.show_matches === true;
-  document.querySelectorAll("#matches, a[href='#matches']").forEach(el => { el.style.display = showMatches ? "" : "none"; });
+  SECTIONS.forEach(([k, , d]) => { const on = isOn(c, k, d); document.querySelectorAll(`#${k}, a[href='#${k}']`).forEach(el => { el.style.display = on ? "" : "none"; }); });
   document.querySelectorAll("#compare, a[href='#compare']").forEach(el => { el.style.display = showCmp ? "" : "none"; });
   document.querySelectorAll("[data-c]").forEach(el => {
     const v = c[el.dataset.c];
@@ -230,6 +231,7 @@ async function load() {
 
   if (!db) return;
   loadDonors().catch(console.error);
+  initExtras(db).catch(console.error);
   const [settings, players, coaches, matches] = await Promise.all([
     db.from("club_settings").select("*").eq("id", 1).maybeSingle(),
     db.from("players").select("*").eq("is_active", true).order("jersey_number"),
@@ -244,7 +246,7 @@ async function load() {
     if (s.announcement) $("announcement").textContent = s.announcement;
     if (s.logo_url) $("clubLogo").src = s.logo_url;
   }
-  applyContent(s?.content);
+  applyContent(s?.content || {});
 
   const ms = matches.data || [];
   $("matchesList").innerHTML = ms.length
@@ -307,3 +309,5 @@ $("bloodSearch")?.addEventListener("input", renderDonors);
 
 initMotionUI();
 load().catch(err => console.error(err));
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body class="auth-page">
   <header class="site-header">
@@ -47,9 +48,10 @@
           <label>Role<select id="pType"><option value="player">Player</option><option value="coach">Coach</option></select></label>
           <label id="teamWrap">Gender / Team<select id="pTeam"><option value="">— Select —</option><option value="boys">Male → Boys Team</option><option value="girls">Female → Girls Team</option></select></label>
           <label>Full Name<input id="pName" required></label>
-          <label>Position / Designation<input id="pRole"></label>
+          <label>Position / Designation<input id="pRole" list="roleList" placeholder="Choose or type"></label><datalist id="roleList"><option>Head Coach</option><option>Assistant Coach</option><option>Goalkeeper Coach</option><option>Fitness Trainer</option><option>Team Manager</option><option>Physiotherapist</option><option>Video Analyst</option><option>Goalkeeper</option><option>Left Wing</option><option>Right Wing</option><option>Left Back</option><option>Right Back</option><option>Center Back</option><option>Pivot</option></datalist>
           <label id="expWrap">Experience (Coaches)<input id="pExp"></label>
           <label>Photo<input id="pPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <label>Phone Number<input id="pContact" type="tel" required placeholder="01XXXXXXXXX"></label>
           <label class="wide">Bio<textarea id="pBio" rows="3"></textarea></label>
           <div id="donorWrap" class="donor-box">
           <strong>Health &amp; Blood Donation (Players)</strong>
@@ -83,6 +85,14 @@
           <thead><tr><th>#</th><th>Name</th><th>Role</th><th>Goals</th><th>Shots</th></tr></thead>
           <tbody id="scoreboardBody"><tr><td colspan="5" class="muted">Loading scores…</td></tr></tbody>
         </table>
+      </section>
+      <section id="chatPanel" class="panel" hidden>
+        <h2 style="font-size:1.15rem;">Team Chat (Players &amp; Coaches)</h2>
+        <p class="muted" style="font-size:.88rem;">Only approved members can see this. Never share passwords here.</p>
+        <a class="btn-primary" style="display:inline-block;margin:6px 0 10px;text-decoration:none;" href="https://meet.jit.si/NarindaHandball-Team-9f3k7x" target="_blank" rel="noopener noreferrer">🎙 Join Voice / Video Call</a>
+        <div id="chatLog" class="chat-log"></div>
+        <form id="chatForm" class="chat-form"><input id="chatInput" class="chat-input" maxlength="1000" placeholder="Type a message…" autocomplete="off"><button class="btn-primary" type="submit">Send</button></form>
+        <p id="chatMsg" class="msg"></p>
       </section>
     </section>
   </main>

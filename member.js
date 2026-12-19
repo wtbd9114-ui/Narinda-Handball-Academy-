@@ -1,4 +1,5 @@
 import "./logos.js";
+import { initChat } from "./chat.js";
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, STORAGE_BUCKET } from "./config.js";
 
@@ -7,7 +8,7 @@ const $ = id => document.getElementById(id);
 const msg = (id, t, err = false) => { const el = $(id); if (!el) return; el.textContent = t; el.className = "msg " + (err ? "error" : ""); };
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-let me = null, kind = null, row = null, donor = null, donorFilled = false;
+let me = null, kind = null, row = null, donor = null, donorFilled = false, contact = null, chatOn = false;
 const ageOf = d => { if (!d) return null; const b = new Date(d), n = new Date(); let a = n.getFullYear() - b.getFullYear(); const m = n.getMonth() - b.getMonth(); if (m < 0 || (m === 0 && n.getDate() < b.getDate())) a--; return a; };
 function syncDonorUI() {
   const age = ageOf($("pDob").value), minor = age !== null && age < 18, sel = $("pDonate");
@@ -65,14 +66,18 @@ async function route(user) {
   me = user;
   const a = await db.from("admin_users").select("user_id").maybeSingle();
   if (a.data) { location.href = "admin.html"; return; }
-  const [p, c, d] = await Promise.all([
+  const [p, c, d, ct] = await Promise.all([
     db.from("players").select("*").eq("user_id", user.id).maybeSingle(),
     db.from("coaches").select("*").eq("user_id", user.id).maybeSingle(),
-    db.from("donor_profiles").select("*").eq("user_id", user.id).maybeSingle()
+    db.from("donor_profiles").select("*").eq("user_id", user.id).maybeSingle(),
+    db.from("member_contacts").select("*").eq("user_id", user.id).maybeSingle()
   ]);
+  contact = ct.data || null;
   donor = d.data || null;
   if (p.data) { kind = "player"; row = p.data; } else if (c.data) { kind = "coach"; row = c.data; }
   render(); await loadScoreboard();
+  if (contact && !$("pContact").value) $("pContact").value = contact.phone || "";
+  if (row && (kind === "player" ? row.is_active : row.is_approved)) { $("chatPanel").hidden = false; if (!chatOn) { chatOn = true; initChat(db, me, row.name); } }
 }
 
 $("pType").addEventListener("change", render);
@@ -109,11 +114,14 @@ $("profileForm").addEventListener("submit", async e => {
     const t = $("pType").value, file = $("pPhoto").files[0];
     if (t === "player" && !row && !$("pTeam").value) throw new Error("Please select your Gender / Team.");
     const donorData = t === "player" ? donorBody() : null;
+    const cph = $("pContact").value.replace(/[\s-]/g, "");
+    if (!/^(\+?88)?01[3-9]\d{8}$/.test(cph)) throw new Error("Enter a valid mobile number (01XXXXXXXXX).");
     const base = { name: $("pName").value.trim(), bio: $("pBio").value.trim(), photo_url: row?.photo_url || null };
     const body = t === "player" ? { ...base, position: $("pRole").value.trim(), ...(row ? {} : { team: $("pTeam").value }) } : { ...base, role: $("pRole").value.trim(), experience: $("pExp").value.trim() };
     const q = row ? db.from(table(t)).update(body).eq("id", row.id) : db.from(table(t)).insert(body);
     const { data, error } = await q.select().single(); if (error) throw error;
     kind = t; row = data;
+    { const cr = await db.from("member_contacts").upsert({ user_id: me.id, email: me.email, phone: cph, updated_at: new Date().toISOString() }, { onConflict: "user_id" }); if (cr.error) throw cr.error; }
     if (donorData) {
       const dr = await db.from("donor_profiles").upsert({ ...donorData, full_name: row.name }, { onConflict: "user_id" }).select().single();
       if (dr.error) throw dr.error;
