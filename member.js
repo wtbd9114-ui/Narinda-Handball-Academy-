@@ -77,7 +77,12 @@ async function route(user) {
   if (p.data) { kind = "player"; row = p.data; } else if (c.data) { kind = "coach"; row = c.data; }
   render(); await loadScoreboard();
   if (contact && !$("pContact").value) $("pContact").value = contact.phone || "";
-  if (row && (kind === "player" ? row.is_active : row.is_approved)) { $("chatPanel").hidden = false; if (!chatOn) { chatOn = true; initChat(db, me, row.name); } }
+  if (row && (kind === "player" ? row.is_active : row.is_approved)) {
+    $("meetPanel").hidden = false; $("chatPanel").hidden = false;
+    if (!chatOn) { chatOn = true; initChat(db, me, row.name); }
+    const mr = await db.from("meeting_room").select("room").eq("id", 1).maybeSingle();
+    if (mr.data?.room) $("meetLink").href = "https://meet.jit.si/" + encodeURIComponent(mr.data.room); else { $("meetLink").hidden = true; $("meetNote").textContent = "Meeting room is not set up yet."; }
+  }
 }
 
 $("pType").addEventListener("change", render);

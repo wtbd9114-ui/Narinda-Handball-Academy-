@@ -307,7 +307,39 @@ async function loadDonors() {
 $("bloodFilter")?.addEventListener("change", renderDonors);
 $("bloodSearch")?.addEventListener("input", renderDonors);
 
+// ========== 9) LOGGED-IN STATE (replace Login button with profile) ==========
+async function showAccount() {
+  if (!db) return;
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) return;
+  const uid = session.user.id;
+  const [a, p, c] = await Promise.all([
+    db.from("admin_users").select("user_id").maybeSingle(),
+    db.from("players").select("name,photo_url").eq("user_id", uid).maybeSingle(),
+    db.from("coaches").select("name,photo_url").eq("user_id", uid).maybeSingle()
+  ]);
+  const isAdmin = !!a.data, who = p.data || c.data;
+  const name = who?.name || (isAdmin ? "Admin" : (session.user.email || "Me").split("@")[0]);
+  const btn = document.querySelector(".login-btn"); if (!btn) return;
+  const av = who?.photo_url ? `<img class="acct-av" src="${safe(who.photo_url)}" alt="">` : `<span class="acct-av">${safe(name.trim().charAt(0).toUpperCase())}</span>`;
+  btn.removeAttribute("data-i18n"); btn.href = isAdmin ? "admin.html" : "login.html"; btn.classList.add("logged-in");
+  btn.innerHTML = `${av}<span>${safe(name.trim().split(" ")[0])}</span>`;
+  const wrap = document.createElement("div"); wrap.className = "acct-wrap";
+  btn.parentNode.insertBefore(wrap, btn); wrap.appendChild(btn);
+  const menu = document.createElement("div"); menu.className = "acct-menu"; menu.hidden = true;
+  menu.innerHTML = `<a href="${isAdmin ? "admin.html" : "login.html"}">${isAdmin ? "Admin Dashboard" : "My Portal"}</a><button type="button" id="acctLogout">Logout</button>`;
+  wrap.appendChild(menu);
+  btn.setAttribute("aria-haspopup", "true");
+  btn.addEventListener("click", e => { e.preventDefault(); menu.hidden = !menu.hidden; });
+  document.addEventListener("click", e => { if (!wrap.contains(e.target)) menu.hidden = true; });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") menu.hidden = true; });
+  $("acctLogout").addEventListener("click", async () => { await db.auth.signOut(); location.reload(); });
+  const f = document.querySelector('footer a[href="login.html"]'); if (f) f.textContent = "My Portal";
+  const j = document.querySelector("#join a.btn"); if (j) { j.removeAttribute("data-i18n"); j.textContent = "Open My Portal"; }
+}
+
 initMotionUI();
+showAccount().catch(console.error);
 load().catch(err => console.error(err));
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

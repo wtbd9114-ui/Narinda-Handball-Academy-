@@ -32,6 +32,10 @@ const L = {
     const { data } = await db.from("training_sessions").select("*").order("id");
     P("training").innerHTML = H("Training Schedule") + `<form id="trForm" class="form-grid"><label>Team<select id="trTeam"><option value="all">All</option><option value="boys">Boys</option><option value="girls">Girls</option></select></label><label>Day<input id="trDay" required placeholder="Saturday"></label><label>Time<input id="trTime" required placeholder="4:00 PM – 6:00 PM"></label><label>Venue<input id="trVenue"></label><label class="wide">Note<input id="trNote"></label><div><button class="btn-primary" type="submit">Add Session</button></div></form><p id="trMsg" class="msg"></p>` + (data || []).map(r => row(`${esc(r.team)} · ${esc(r.day)} ${esc(r.time)}`, esc(r.venue), delBtn("training_sessions", r.id))).join("");
   },
+  async chat() {
+    const { data, error } = await db.from("chat_messages").select("*").order("id", { ascending: false }).limit(100);
+    P("chat").innerHTML = H("Team Chat Moderation", "Latest 100 messages from players and coaches. Delete anything rude or unsafe.") + (error ? `<p class="msg error">${esc(error.message)}</p>` : (data || []).map(r => row(`${esc(r.sender_name)} · ${new Date(r.created_at).toLocaleString()}`, esc(r.body), delBtn("chat_messages", r.id))).join("") || '<p class="muted">No messages yet.</p>');
+  },
   async gallery() {
     const { data } = await db.from("gallery_items").select("*").order("id", { ascending: false });
     P("gallery").innerHTML = H("Photo / Video Gallery", "Photos: JPG/PNG/WebP. Videos: MP4, keep small.") + `<form id="gForm" class="form-grid"><label>File<input id="gFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4" required></label><label>Caption<input id="gCap"></label><div><button class="btn-primary" type="submit">Upload</button></div></form><p id="gMsg" class="msg"></p>` + (data || []).map(r => row(esc(r.caption || r.kind), esc(r.url), delBtn("gallery_items", r.id))).join("");
